@@ -28,11 +28,9 @@ function inlinePngs() {
         Object.entries(imageNames).map(([key, filename]) => [key, pngAsDataUrl(filename)])
       );
 
-      let transformed = code.replace(
-        /data:image\/png;base64,[A-Za-z0-9+/=]+/g,
-        images.logo
-      );
-      transformed = transformed
+
+      let transformed = code
+        .replace(/LOGO/g, images.logo)
         .replace(/https:\/\/fa2png\.com\/fa\/solid\/envelope\/000000\/128\.png/g, images.email)
         .replace(/https:\/\/fa2png\.com\/fa\/solid\/globe\/000000\/128\.png/g, images.website)
         .replace(/https:\/\/fa2png\.com\/fa\/solid\/location-pin\/000000\/128\.png/g, images.location);

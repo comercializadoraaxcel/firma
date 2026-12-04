@@ -149,19 +149,21 @@ async function runAutomation() {
     console.log('Esperando el generador de firmas. Si CodePen solicita acceso, inicia sesión en la ventana abierta.');
     for (const [index, item] of personalList.entries()) {
       console.log(`\n[${index + 1}/${personalList.length}] Procesando: ${item.email}`);
-      const signature = await copySignature(generator, item);
-      // Una sesión aislada por correo evita editar la cuenta anterior.
-      const mailContext = await browser.createBrowserContext();
-      try {
-        const mail = await mailContext.newPage();
-        mail.setDefaultTimeout(60000);
-        await mail.bringToFront();
-        await login(mail, item, PASSWORD);
-        await saveSignature(mail, signature);
-      } catch (error) {
-        throw new Error(`${item.email}: ${error.message}`, { cause: error });
-      } finally {
-        await mailContext.close();
+      if (!item.isDesactive) {
+        const signature = await copySignature(generator, item);
+        // Una sesión aislada por correo evita editar la cuenta anterior.
+        const mailContext = await browser.createBrowserContext();
+        try {
+          const mail = await mailContext.newPage();
+          mail.setDefaultTimeout(60000);
+          await mail.bringToFront();
+          await login(mail, item, PASSWORD);
+          await saveSignature(mail, signature);
+        } catch (error) {
+          throw new Error(`${item.email}: ${error.message}`, { cause: error });
+        } finally {
+          await mailContext.close();
+        }
       }
     }
     console.log('¡Proceso completado para toda la lista!');

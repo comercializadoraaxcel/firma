@@ -149,7 +149,7 @@ export default function Firma({ email, firmaRef, name, url, postion }) {
                   target="_blank"
                   style={{ color: "#000000", textDecoration: "underline" }}
                 >
-                  Bodega 23, Cra. 48 #99 Sur, La Estrella, Antioquia
+                  Cr. 48 B #99 Sur 59, Bodega 23, Parque Industrial San Bartolomé, La Estrella, Antioquia.
                 </a>
               </td>
             </tr>

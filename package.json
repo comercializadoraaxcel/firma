@@ -4,14 +4,62 @@
   "private": true,
   "description": "Generador y automatización de firmas de correo.",
   "type": "commonjs",
+  "config": {
+    "correoObjetivo": "",
+    "archivoCorreos": "data/emails.json",
+    "dominioCorreo": "axcelinternational.com",
+    "urlLogin": "https://mail.hostinger.com/auth/login",
+    "origenPanel": "https://hpanel.hostinger.com",
+    "variableContrasena": "HOSTINGER_PASSWORD",
+    "contrasenaRespaldo": "",
+    "chrome": {
+      "canal": "chrome",
+      "variableUrl": "CHROME_DEBUG_URL",
+      "inspeccion": "chrome://inspect/#remote-debugging",
+      "ejecutable": "Google\\Chrome\\Application\\chrome.exe"
+    },
+    "servidor": {
+      "host": "127.0.0.1",
+      "puerto": 0
+    },
+    "archivos": {
+      "html": "dist/index.html",
+      "bundle": "dist/bundle.js",
+      "codepen": "public/codepen.html"
+    },
+    "esperasMs": {
+      "generador": 120000,
+      "sondeo": 250,
+      "copia": 2000,
+      "ajustes": 1500,
+      "editor": 3000,
+      "pagina": 60000
+    },
+    "selectores": {
+      "loginSubmitButton": "[data-qa=\"login-submit-button\"]",
+      "settingsDropdownTrigger": "[data-qa=\"settings-dropdown-trigger\"]",
+      "settingsDropdownAllSettings": "[data-qa=\"settings-dropdown-all-settings\"]",
+      "settingsNavSignature": "[data-qa=\"settings-nav-signature\"]",
+      "composerContentIframe": "[data-qa=\"composer-content-iframe\"]",
+      "signatureEmptyStateCreate": "[data-qa=\"signature-empty-state-create\"]",
+      "composerContentBody": "[data-qa=\"composer-content-body\"]",
+      "signatureSaveButton": "[data-qa=\"signature-save-button\"]"
+    },
+    "permisosPortapapeles": [
+      "clipboard-read",
+      "clipboard-write",
+      "clipboard-sanitized-write"
+    ]
+  },
   "scripts": {
     "start": "npm run dev",
     "dev": "npm run build && concurrently --kill-others-on-fail \"rollup --config --watch\" \"serve dist --listen tcp://localhost:5173 --no-port-switching\"",
     "build": "rollup --config",
-    "codepen": "npm run build && node scripts/generate-codepen.js",
+    "codepen": "npm run build && node scripts/exportar-codepen.js",
     "preview": "serve dist",
-    "email": "node scripts/index.js",
-    "chrome": "powershell -ExecutionPolicy Bypass -File .\\scripts\\start-chrome.ps1"
+    "firmas": "node scripts/actualizar-firmas.js",
+    "contrasenas": "node scripts/cambiar-contrasena.js",
+    "chrome": "powershell -ExecutionPolicy Bypass -File .\\scripts\\abrir-configuracion-chrome.ps1"
   },
   "dependencies": {
     "puppeteer": "^25.16.0",

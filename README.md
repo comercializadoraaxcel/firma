@@ -14,6 +14,25 @@ Aplicación React para crear firmas de correo y automatización con Puppeteer pa
 npm install
 ```
 
+## Comandos npm y Rollup
+
+Ejecuta estos comandos desde la carpeta `firma`. Están definidos en la sección `scripts` de `package.json`.
+
+| Comando | Función |
+| --- | --- |
+| `npm run build` | Rollup compila `src/index.jsx`, integra las imágenes y genera `dist/bundle.js`. |
+| `npm run dev` | Sirve el generador en `http://localhost:5173` y recompila al editar el código. |
+| `npm run firmas` | Actualiza las firmas en Hostinger con los datos de cada cuenta activa. |
+| `npm run contrasenas` | Abre el formulario de cambio de contraseña en hPanel para el buzón indicado en `config.correoObjetivo`. La confirmación es manual. |
+
+Para crear un comando opcional que solo recompile al editar, añade esta entrada dentro de `scripts` en `package.json`:
+
+```json
+"watch": "rollup --config --watch"
+```
+
+Una vez añadida, ejecuta `npm run watch`.
+
 ## Desarrollo
 
 Inicia Rollup en modo watch y levanta el servidor de pruebas en `http://localhost:5173`:
@@ -67,7 +86,7 @@ npm run chrome
 Finalmente ejecuta el proceso:
 
 ```powershell
-npm run email
+npm run firmas
 ```
 
 Al ejecutar la automatización, el script compila el generador, inicia un servidor local en un puerto disponible y abre la URL que aparece en la terminal en una pestaña de Chrome. Para cada cuenta activa, rellena nombre, cargo y correo, copia la firma y la guarda en Hostinger. Al terminar, cierra el servidor.
@@ -81,9 +100,9 @@ src/
 public/
   index.html         Documento HTML base.
 scripts/
-  index.js           Automatización de firmas con Puppeteer.
-  generate-codepen.js Generador del archivo para CodePen.
-  start-chrome.ps1   Apertura de Chrome con depuración remota.
+  actualizar-firmas.js           Automatización de firmas con Puppeteer.
+  exportar-codepen.js Generador del archivo para CodePen.
+  abrir-configuracion-chrome.ps1   Apertura de Chrome con depuración remota.
 data/
   emails.json        Lista de cuentas y personas.
 rollup.config.js     Configuración de compilación.

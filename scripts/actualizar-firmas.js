@@ -3,10 +3,10 @@ const path = require('node:path');
 
 const puppeteer = require('puppeteer');
 const sleep = (ms) => new Promise(resolve => setTimeout(resolve, ms));
-const { startLocalGenerator } = require('./local-generator');
-const PASSWORD = process.env.HOSTINGER_PASSWORD || "Axcel2026";
+const { startLocalGenerator } = require('./servidor-firmas');
+const { config } = require('../package.json');
 
-async function findSignatureGenerator(page, timeout = 120000) {
+async function findSignatureGenerator(page, timeout = config.esperasMs.generador) {
   const deadline = Date.now() + timeout;
   while (Date.now() < deadline) {
     for (const frame of page.frames()) {
@@ -21,7 +21,7 @@ async function findSignatureGenerator(page, timeout = 120000) {
         if (!frame.detached) throw error;
       }
     }
-    await sleep(250);
+    await sleep(config.esperasMs.sondeo);
   }
   throw new Error('No se encontró el formulario del generador local de firmas.');
 }
@@ -42,7 +42,7 @@ async function copySignature(page, item) {
   }
   // Vaciar el portapapeles evita reutilizar la firma de la cuenta anterior.
   await page.evaluate(() => navigator.clipboard.writeText(''));
-  await sleep(2000);
+  await sleep(config.esperasMs.copia);
   await frame.locator('button').filter(button =>
     button.innerText.includes('Copiar Firma')).click();
   await page.waitForFunction(async () => {
@@ -67,7 +67,7 @@ async function copySignature(page, item) {
 }
 
 async function login(page, item, password) {
-  await page.goto(`https://mail.hostinger.com/auth/login?mode=add&_user=${encodeURIComponent(item.email)}`, {
+  await page.goto(`${config.urlLogin}?mode=add&_user=${encodeURIComponent(item.email)}`, {
     waitUntil: 'domcontentloaded'
   });
   await page.locator('input[type="password"]').fill(password);
@@ -77,30 +77,30 @@ async function login(page, item, password) {
     await emailInput.press('Backspace');
     await emailInput.type(item.email);
   }
-  await page.locator('[data-qa="login-submit-button"]').click();
+  await page.locator(config.selectores.loginSubmitButton).click();
   console.log(`Iniciando sesión para ${item.email}...`);
 }
 
 async function saveSignature(page, signature) {
   if (!signature.html && !signature.text) throw new Error('La firma copiada está vacía.');
-  await page.locator('[data-qa="settings-dropdown-trigger"]').click();
-  await sleep(1500);
-  await page.locator('[data-qa="settings-dropdown-all-settings"]').click();
-  await sleep(1500);
-  await page.locator('[data-qa="settings-nav-signature"]').click();
-  await sleep(1500);
-  const iframeSelector = '[data-qa="composer-content-iframe"]';
+  await page.locator(config.selectores.settingsDropdownTrigger).click();
+  await sleep(config.esperasMs.ajustes);
+  await page.locator(config.selectores.settingsDropdownAllSettings).click();
+  await sleep(config.esperasMs.ajustes);
+  await page.locator(config.selectores.settingsNavSignature).click();
+  await sleep(config.esperasMs.ajustes);
+  const iframeSelector = config.selectores.composerContentIframe;
   let iframe;
   try {
-    iframe = await page.waitForSelector(iframeSelector, { visible: true, timeout: 3000 });
+    iframe = await page.waitForSelector(iframeSelector, { visible: true, timeout: config.esperasMs.editor });
   } catch (error) {
     if (!(error instanceof puppeteer.TimeoutError)) throw error;
-    await page.locator('[data-qa="signature-empty-state-create"]').click();
+    await page.locator(config.selectores.signatureEmptyStateCreate).click();
     iframe = await page.waitForSelector(iframeSelector, { visible: true });
   }
   const editor = await iframe.contentFrame();
   if (!editor) throw new Error('No se pudo acceder al iframe del editor de firmas.');
-  const body = await editor.waitForSelector('[data-qa="composer-content-body"]', { visible: true });
+  const body = await editor.waitForSelector(config.selectores.composerContentBody, { visible: true });
   await body.evaluate((element, content) => {
     element.focus();
     if (content.html) element.innerHTML = content.html;
@@ -108,28 +108,29 @@ async function saveSignature(page, signature) {
     element.dispatchEvent(new Event('input', { bubbles: true }));
     element.dispatchEvent(new Event('change', { bubbles: true }));
   }, signature);
-  await page.locator('[data-qa="signature-save-button"]').click();
+  await page.locator(config.selectores.signatureSaveButton).click();
   console.log("Firma insertada y clic en 'Guardar' realizado.");
-  await sleep(1500);
+  await sleep(config.esperasMs.ajustes);
 }
 
-async function connectChrome(browserURL = process.env.CHROME_DEBUG_URL) {
+async function connectChrome(browserURL = process.env[config.chrome.variableUrl]) {
   try {
     return await puppeteer.connect({
-      ...(browserURL ? { browserURL } : { channel: 'chrome' }),
+      ...(browserURL ? { browserURL } : { channel: config.chrome.canal }),
       defaultViewport: null
     });
   } catch (error) {
     throw new Error(
-      `No se pudo conectar a Chrome${browserURL ? ` en ${browserURL}` : ''}. En tu Chrome habitual, abre chrome://inspect/#remote-debugging, habilita la depuración remota y vuelve a ejecutar node .\\index.js. Acepta la conexión cuando Chrome lo solicite.`,
+      `No se pudo conectar a Chrome${browserURL ? ` en ${browserURL}` : ''}. En tu Chrome habitual, abre ${config.chrome.inspeccion}, habilita la depuración remota y vuelve a ejecutar npm run email. Acepta la conexión cuando Chrome lo solicite.`,
       { cause: error }
     );
   }
 }
 
 async function runAutomation() {
-  if (!PASSWORD) {
-    throw new Error('Define HOSTINGER_PASSWORD antes de ejecutar la automatización.');
+  const password = process.env[config.variableContrasena] || config.contrasenaRespaldo;
+  if (!password) {
+    throw new Error(`Define ${config.variableContrasena} o config.contrasenaRespaldo antes de ejecutar la automatización.`);
   }
   const local = await startLocalGenerator();
   let browser;
@@ -137,15 +138,13 @@ async function runAutomation() {
   try {
     console.log(`Generador local disponible en ${local.url}`);
     const personalList = JSON.parse(
-      fs.readFileSync(path.join(__dirname, '..', 'data', 'emails.json'), 'utf8')
+      fs.readFileSync(path.join(__dirname, '..', config.archivoCorreos), 'utf8')
     );
     browser = await connectChrome();
     const generatorContext = browser.defaultBrowserContext();
-    await generatorContext.overridePermissions(local.url, [
-      'clipboard-read', 'clipboard-write', 'clipboard-sanitized-write'
-    ]);
+    await generatorContext.overridePermissions(local.url, config.permisosPortapapeles);
     generator = await generatorContext.newPage();
-    generator.setDefaultTimeout(60000);
+    generator.setDefaultTimeout(config.esperasMs.pagina);
     await generator.goto(local.url, { waitUntil: 'domcontentloaded' });
     for (const [index, item] of personalList.entries()) {
       console.log(`\n[${index + 1}/${personalList.length}] Procesando: ${item.email}`);
@@ -155,9 +154,9 @@ async function runAutomation() {
         const mailContext = await browser.createBrowserContext();
         try {
           const mail = await mailContext.newPage();
-          mail.setDefaultTimeout(60000);
+          mail.setDefaultTimeout(config.esperasMs.pagina);
           await mail.bringToFront();
-          await login(mail, item, PASSWORD);
+          await login(mail, item, password);
           await saveSignature(mail, signature);
         } catch (error) {
           throw new Error(`${item.email}: ${error.message}`, { cause: error });

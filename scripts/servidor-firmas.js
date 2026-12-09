@@ -1,3 +1,4 @@
+const { config } = require('../package.json');
 const http = require('node:http');
 const path = require('node:path');
 const { readFile } = require('node:fs/promises');
@@ -8,8 +9,8 @@ async function startLocalGenerator() {
   const root = path.resolve(__dirname, '..');
   const rollup = path.join(path.dirname(require.resolve('rollup/package.json')), 'dist/bin/rollup');
   await promisify(execFile)(process.execPath, [rollup, '--config'], { cwd: root });
-  const [html, bundle] = await Promise.all(['index.html', 'bundle.js'].map(
-    file => readFile(path.join(root, 'dist', file))
+  const [html, bundle] = await Promise.all([config.archivos.html, config.archivos.bundle].map(
+    file => readFile(path.join(root, file))
   ));
   const server = http.createServer((request, response) => {
     if (request.url === '/') {
@@ -22,9 +23,9 @@ async function startLocalGenerator() {
   });
   await new Promise((resolve, reject) => {
     server.once('error', reject);
-    server.listen(0, '127.0.0.1', resolve);
+    server.listen(config.servidor.puerto, config.servidor.host, resolve);
   });
-  return { url: `http://127.0.0.1:${server.address().port}`, close: () => server.close() };
+  return { url: `http://${config.servidor.host}:${server.address().port}`, close: () => server.close() };
 }
 
 module.exports = { startLocalGenerator };

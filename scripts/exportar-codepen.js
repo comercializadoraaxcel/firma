@@ -1,12 +1,13 @@
+const { config } = require('../package.json');
 const fs = require('node:fs');
 const path = require('node:path');
 
 const root = path.join(__dirname, '..');
-const bundlePath = path.join(root, 'dist', 'bundle.js');
-const outputPath = path.join(root, 'public', 'codepen.html');
+const bundlePath = path.join(root, config.archivos.bundle);
+const outputPath = path.join(root, config.archivos.codepen);
 
 if (!fs.existsSync(bundlePath)) {
-  throw new Error('No existe dist/bundle.js. Ejecuta npm run build primero.');
+  throw new Error(`No existe ${config.archivos.bundle}. Ejecuta npm run build primero.`);
 }
 
 const bundle = fs.readFileSync(bundlePath, 'utf8')

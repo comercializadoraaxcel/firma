@@ -1,5 +1,6 @@
 const fs = require("node:fs");
 const path = require("node:path");
+const { config } = require("./package.json");
 const babel = require("@rollup/plugin-babel").default;
 const commonjs = require("@rollup/plugin-commonjs");
 const resolve = require("@rollup/plugin-node-resolve").default;
@@ -66,6 +67,10 @@ module.exports = {
     copyHtml(),
     replace({
       preventAssignment: true,
+      __DOMINIO_FIRMA__: JSON.stringify(config.dominioCorreo),
+      __NOMBRE_INICIAL__: JSON.stringify(config.formularioFirma.nombreInicial),
+      __CARGO_INICIAL__: JSON.stringify(config.formularioFirma.cargoInicial),
+      __ALIAS_INICIAL__: JSON.stringify(config.formularioFirma.aliasCorreoInicial),
       "process.env.NODE_ENV": JSON.stringify(process.env.NODE_ENV || "development")
     }),
     resolve({ extensions: [".js", ".jsx"] }),

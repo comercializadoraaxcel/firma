@@ -3,9 +3,9 @@ import { createRoot } from "react-dom/client";
 import Firma from "./firma";
 
 function App() {
-  const [name, setName] = useState("Jose");
-  const [postion, setPostion] = useState("Systems Administrator");
-  const [email, setEmail] = useState("hola@comercializadoraaxcel.com");
+  const [name, setName] = useState(__NOMBRE_INICIAL__);
+  const [postion, setPostion] = useState(__CARGO_INICIAL__);
+  const [email, setEmail] = useState(__ALIAS_INICIAL__ + "@" + __DOMINIO_FIRMA__);
 
   const firmaRef = useRef(null);
 
@@ -67,7 +67,7 @@ function App() {
         name={name}
         email={email}
         postion={postion}
-        url="axcelinternational.com"
+        url={__DOMINIO_FIRMA__}
       />
 
       <div style={{ marginTop: "15px" }}>

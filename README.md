@@ -43,6 +43,8 @@ npm run dev
 
 Cada cambio en `src/index.jsx` vuelve a generar el bundle automáticamente.
 
+Los valores iniciales de nombre, cargo y alias del formulario se editan en `config.formularioFirma` de `package.json`. React usa `config.dominioCorreo` para completar el correo inicial y el enlace web de la firma. Tras modificar estos valores, reinicia `npm run dev` o ejecuta `npm run build`.
+
 ## Build para publicar
 
 ```powershell

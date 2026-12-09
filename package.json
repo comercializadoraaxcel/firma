@@ -8,6 +8,11 @@
     "correoObjetivo": "",
     "archivoCorreos": "data/emails.json",
     "dominioCorreo": "axcelinternational.com",
+    "formularioFirma": {
+      "nombreInicial": "Jose",
+      "cargoInicial": "Systems Administrator",
+      "aliasCorreoInicial": "hola"
+    },
     "urlLogin": "https://mail.hostinger.com/auth/login",
     "origenPanel": "https://hpanel.hostinger.com",
     "variableContrasena": "HOSTINGER_PASSWORD",

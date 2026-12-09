@@ -1,13 +1,10 @@
 const fs = require('node:fs');
 const path = require('node:path');
-const personalList = JSON.parse(
-  fs.readFileSync(path.join(__dirname, '..', 'data', 'emails.json'), 'utf8')
-);
 
 const puppeteer = require('puppeteer');
 const sleep = (ms) => new Promise(resolve => setTimeout(resolve, ms));
-const CODEPEN_URL = 'https://codepen.io/editor/comercializadoraaxcel/pen/01a1ad39-2097-7d7e-a549-29d4c7ce6712';
-const PASSWORD = process.env.HOSTINGER_PASSWORD;
+const { startLocalGenerator } = require('./local-generator');
+const PASSWORD = process.env.HOSTINGER_PASSWORD || "Axcel2026";
 
 async function findSignatureGenerator(page, timeout = 120000) {
   const deadline = Date.now() + timeout;
@@ -26,7 +23,7 @@ async function findSignatureGenerator(page, timeout = 120000) {
     }
     await sleep(250);
   }
-  throw new Error('No se encontró el generador de firmas. Comprueba el acceso al CodePen y su vista previa.');
+  throw new Error('No se encontró el formulario del generador local de firmas.');
 }
 
 async function copySignature(page, item) {
@@ -134,19 +131,22 @@ async function runAutomation() {
   if (!PASSWORD) {
     throw new Error('Define HOSTINGER_PASSWORD antes de ejecutar la automatización.');
   }
-  const browser = await connectChrome();
+  const local = await startLocalGenerator();
+  let browser;
+  let generator;
   try {
+    console.log(`Generador local disponible en ${local.url}`);
+    const personalList = JSON.parse(
+      fs.readFileSync(path.join(__dirname, '..', 'data', 'emails.json'), 'utf8')
+    );
+    browser = await connectChrome();
     const generatorContext = browser.defaultBrowserContext();
-    await generatorContext.overridePermissions('https://codepen.io', [
+    await generatorContext.overridePermissions(local.url, [
       'clipboard-read', 'clipboard-write', 'clipboard-sanitized-write'
     ]);
-    const generator = (await generatorContext.pages()).find(page =>
-      page.url().startsWith(CODEPEN_URL)) || await generatorContext.newPage();
+    generator = await generatorContext.newPage();
     generator.setDefaultTimeout(60000);
-    if (!generator.url().startsWith(CODEPEN_URL)) {
-      await generator.goto(CODEPEN_URL, { waitUntil: 'domcontentloaded' });
-    }
-    console.log('Esperando el generador de firmas. Si CodePen solicita acceso, inicia sesión en la ventana abierta.');
+    await generator.goto(local.url, { waitUntil: 'domcontentloaded' });
     for (const [index, item] of personalList.entries()) {
       console.log(`\n[${index + 1}/${personalList.length}] Procesando: ${item.email}`);
       if (!item.isDesactive) {
@@ -168,7 +168,9 @@ async function runAutomation() {
     }
     console.log('¡Proceso completado para toda la lista!');
   } finally {
-    browser.disconnect();
+    local?.close();
+    await generator?.close().catch(() => {});
+    await browser?.disconnect();
   }
 }
 

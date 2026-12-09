@@ -70,7 +70,7 @@ Finalmente ejecuta el proceso:
 npm run email
 ```
 
-El script utiliza la URL de CodePen configurada en `scripts/index.js` para copiar la firma y luego la guarda en cada cuenta de correo.
+Al ejecutar la automatización, el script compila el generador, inicia un servidor local en un puerto disponible y abre la URL que aparece en la terminal en una pestaña de Chrome. Para cada cuenta activa, rellena nombre, cargo y correo, copia la firma y la guarda en Hostinger. Al terminar, cierra el servidor.
 
 ## Estructura
 

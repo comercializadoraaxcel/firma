@@ -23,7 +23,7 @@ Ejecuta estos comandos desde la carpeta `firma`. Están definidos en la sección
 | `npm run build` | Rollup compila `src/index.jsx`, integra las imágenes y genera `dist/bundle.js`. |
 | `npm run dev` | Sirve el generador en `http://localhost:5173` y recompila al editar el código. |
 | `npm run firmas` | Actualiza las firmas en Hostinger con los datos de cada cuenta activa. |
-| `npm run contrasenas` | Abre el formulario de cambio de contraseña en hPanel para el buzón indicado en `config.correoObjetivo`. La confirmación es manual. |
+| `npm run contrasenas` | Cambia la contraseña de un buzón o de todos los correos activos. Con `NUEVA_CONTRASENA` definida el llenado es automático; sin ella, la confirmación es manual. |
 
 Para crear un comando opcional que solo recompile al editar, añade esta entrada dentro de `scripts` en `package.json`:
 
@@ -92,6 +92,28 @@ npm run firmas
 ```
 
 Al ejecutar la automatización, el script compila el generador, inicia un servidor local en un puerto disponible y abre la URL que aparece en la terminal en una pestaña de Chrome. Para cada cuenta activa, rellena nombre, cargo y correo, copia la firma y la guarda en Hostinger. Al terminar, cierra el servidor.
+
+## Cambio de contraseñas
+
+La automatización usa la sesión de Chrome abierta en hPanel. Primero abre la página de Buzones y define la contraseña compartida:
+
+```powershell
+$env:NUEVA_CONTRASENA="la contraseña compartida"
+npm run contrasenas -- --todas
+```
+
+El script recorre los correos activos de `data/emails.json`, escribe la misma contraseña en cada buzón y espera a que hPanel confirme el cambio. Antes de aplicar los cambios muestra la lista y pide confirmación; añade `--si` para omitirla.
+
+Para cambiar un solo buzón:
+
+```powershell
+$env:NUEVA_CONTRASENA="la contraseña compartida"
+npm run contrasenas -- correo@axcelinternational.com
+```
+
+Si ejecutas `npm run contrasenas` sin `NUEVA_CONTRASENA`, el script abre el formulario del buzón y espera a que escribas y confirmes la contraseña manualmente (con `--todas` va abriendo cada cuenta en orden).
+
+Después del cambio masivo, actualiza `HOSTINGER_PASSWORD` con la nueva contraseña para que `npm run firmas` pueda iniciar sesión en las cuentas. La contraseña no se guarda en el repositorio.
 
 ## Estructura
 

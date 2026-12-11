@@ -16,7 +16,8 @@
     "urlLogin": "https://mail.hostinger.com/auth/login",
     "origenPanel": "https://hpanel.hostinger.com",
     "variableContrasena": "HOSTINGER_PASSWORD",
-    "contrasenaRespaldo": "",
+    "contrasenaRespaldo": "Axcel.2026",
+    "variableNuevaContrasena": "NUEVA_CONTRASENA",
     "chrome": {
       "canal": "chrome",
       "variableUrl": "CHROME_DEBUG_URL",

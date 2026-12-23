@@ -1,6 +1,6 @@
 import React, { useState, useRef } from "react";
 import { createRoot } from "react-dom/client";
-import Firma from "./firma";
+import FirmaComponent from "./firma-component";
 
 function App() {
   const [name, setName] = useState(__NOMBRE_INICIAL__);
@@ -62,12 +62,18 @@ function App() {
         />
       </div>
 
-      <Firma
+      <FirmaComponent
         firmaRef={firmaRef}
         name={name}
         email={email}
         postion={postion}
         url={__DOMINIO_FIRMA__}
+        images={{
+          logo: "LOGO",
+          emailIcon: "https://fa2png.com/fa/solid/envelope/000000/128.png",
+          websiteIcon: "https://fa2png.com/fa/solid/globe/000000/128.png",
+          locationIcon: "https://fa2png.com/fa/solid/location-pin/000000/128.png"
+        }}
       />
 
       <div style={{ marginTop: "15px" }}>

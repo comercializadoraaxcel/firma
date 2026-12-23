@@ -63,6 +63,7 @@
     "build": "rollup --config",
     "generar:codepen": "npm run build && node scripts/exportar-codepen.js",
     "generar:sql": "node scripts/generar-sql-nextcloud.js",
+    "generar:usuarios": "node scripts/generar-users-yaml.js",
     "preview": "serve dist",
     "firmas": "node scripts/actualizar-firmas.js",
     "contrasenas": "node scripts/cambiar-contrasena.js",
@@ -71,7 +72,8 @@
   "dependencies": {
     "puppeteer": "^25.16.0",
     "react": "^19.0.0",
-    "react-dom": "^19.0.0"
+      "react-dom": "^19.0.0",
+      "yaml": "^2.8.1"
   },
   "devDependencies": {
     "@babel/core": "^7.26.0",

@@ -6,7 +6,7 @@
   "type": "commonjs",
   "config": {
     "correoObjetivo": "",
-    "archivoCorreos": "data/emails.json",
+    "archivoCorreos": "data.json",
     "dominioCorreo": "axcelinternational.com",
     "formularioFirma": {
       "nombreInicial": "Jose",

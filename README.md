@@ -117,6 +117,12 @@ Después del cambio masivo, actualiza `HOSTINGER_PASSWORD` con la nueva contrase
 
 ## Aplicar firmas en Nextcloud Mail
 
+Regenera el SQL desde `data/emails.json`. El script incluye las imágenes de `src/img` como Base64 dentro del HTML y solo incluye cuentas activas:
+
+```powershell
+npm run generar:sql
+```
+
 El archivo [`data/actualizar-firmas-nextcloud.sql`](data/actualizar-firmas-nextcloud.sql) contiene las firmas personalizadas para las cuentas de Nextcloud Mail.
 
 Desde PowerShell, copia el archivo al servidor:

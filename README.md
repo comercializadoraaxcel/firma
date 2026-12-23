@@ -115,6 +115,31 @@ Si ejecutas `npm run contrasenas` sin `NUEVA_CONTRASENA`, el script abre el form
 
 Después del cambio masivo, actualiza `HOSTINGER_PASSWORD` con la nueva contraseña para que `npm run firmas` pueda iniciar sesión en las cuentas. La contraseña no se guarda en el repositorio.
 
+## Aplicar firmas en Nextcloud Mail
+
+El archivo [`data/actualizar-firmas-nextcloud.sql`](data/actualizar-firmas-nextcloud.sql) contiene las firmas personalizadas para las cuentas de Nextcloud Mail.
+
+Desde PowerShell, copia el archivo al servidor:
+
+```powershell
+scp "C:\Users\USUARIO\Projectos\firma\data\actualizar-firmas-nextcloud.sql" `
+snape@severus:/tmp/actualizar-firmas-nextcloud.sql
+```
+
+Después, en `severus`, carga la contraseña de la base de datos y ejecuta la sentencia:
+
+```bash
+DBPASS=$(podman exec office-nextcloud php /var/www/html/occ \
+config:system:get dbpassword)
+
+podman exec -i -e PGPASSWORD="$DBPASS" office-postgres psql \
+-h 127.0.0.1 -U nextcloud -d nextcloud \
+-v ON_ERROR_STOP=1 \
+< /tmp/actualizar-firmas-nextcloud.sql
+```
+
+El resultado esperado es `UPDATE 2` y `COMMIT`. El archivo SQL modifica las firmas existentes en `oc_mail_accounts`; no crea cuentas nuevas.
+
 ## Estructura
 
 ```text

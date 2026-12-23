@@ -61,13 +61,13 @@
     "start": "npm run dev",
     "dev": "npm run build && concurrently --kill-others-on-fail \"rollup --config --watch\" \"serve dist --listen tcp://localhost:5173 --no-port-switching\"",
     "build": "rollup --config",
-    "generar:codepen": "npm run build && node scripts/exportar-codepen.js",
-    "generar:sql": "node scripts/generar-sql-nextcloud.js",
-    "generar:usuarios": "node scripts/generar-users-yaml.js",
+    "generar:codepen": "npm run build && node script/exportar-codepen.js",
+    "generar:sql": "node script/generar-sql-nextcloud.js",
+    "generar:usuarios": "node script/generar-users-yaml.js",
     "preview": "serve dist",
-    "firmas": "node scripts/actualizar-firmas.js",
-    "contrasenas": "node scripts/cambiar-contrasena.js",
-    "chrome": "powershell -ExecutionPolicy Bypass -File .\\scripts\\abrir-configuracion-chrome.ps1"
+    "firmas": "node script/actualizar-firmas.js",
+    "contrasenas": "node script/cambiar-contrasena.js",
+    "chrome": "powershell -ExecutionPolicy Bypass -File .\\script\\abrir-configuracion-chrome.ps1"
   },
   "dependencies": {
     "puppeteer": "^25.16.0",
